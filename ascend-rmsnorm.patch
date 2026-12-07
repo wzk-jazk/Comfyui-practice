@@ -1,0 +1,14 @@
+diff --git a/comfy/ops.py b/comfy/ops.py
+index e385c83..851f2f4 100644
+--- a/comfy/ops.py
++++ b/comfy/ops.py
+@@ -767,6 +767,9 @@ class disable_weight_init:
+             return None
+ 
+         def cast_weight(self, input):
++            # torch_npu calls Module.cast_weight(device) when moving modules.
++            if (input is None or isinstance(input, torch.device)) and hasattr(torch.nn.Module, "cast_weight"):
++                return super().cast_weight(input)
+             return CastBiasWeightContext(self if self.weight is not None else None, input, offloadable=True)
+ 
+         def forward_comfy_cast_weights(self, input):
